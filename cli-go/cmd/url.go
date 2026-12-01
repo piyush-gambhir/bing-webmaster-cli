@@ -192,7 +192,7 @@ func (a *app) rowsOf(v any) []map[string]any {
 
 func flagSet(flag, value string, options map[string]int) (int, error) {
 	total := 0
-	for _, part := range strings.Split(value, ",") {
+	for part := range strings.SplitSeq(value, ",") {
 		part = strings.TrimSpace(part)
 		if part == "" {
 			continue

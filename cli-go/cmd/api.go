@@ -3,6 +3,7 @@ package cmd
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"strings"
 
 	"github.com/piyush-gambhir/bing-webmaster-cli/cli-go/internal/output"
@@ -87,9 +88,7 @@ func (a *app) apiCmd() *cobra.Command {
 			if err := dec.Decode(&body); err != nil {
 				return fmt.Errorf("--data must be a JSON object")
 			}
-			for k, v := range body {
-				values[k] = v
-			}
+			maps.Copy(values, body)
 		}
 		cl, err := a.api()
 		if err != nil {

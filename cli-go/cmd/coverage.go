@@ -14,7 +14,7 @@ func APICoverage(root *cobra.Command) map[string][]string {
 	var walk func(*cobra.Command)
 	walk = func(c *cobra.Command) {
 		if c.Runnable() && c.Annotations["ops"] != "" {
-			for _, op := range strings.Split(c.Annotations["ops"], ",") {
+			for op := range strings.SplitSeq(c.Annotations["ops"], ",") {
 				m[op] = append(m[op], c.CommandPath())
 			}
 		}

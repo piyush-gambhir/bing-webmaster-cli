@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"fmt"
+	"maps"
 	"net/url"
 	"sort"
 	"strings"
@@ -85,9 +86,7 @@ func (a *app) opCmd(s opSpec) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			for k, v := range more {
-				params[k] = v
-			}
+			maps.Copy(params, more)
 		}
 		cl, err := a.api()
 		if err != nil {

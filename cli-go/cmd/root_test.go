@@ -254,7 +254,7 @@ func TestDryRunAndBatching(t *testing.T) {
 	t.Setenv("BWT_SITE", "https://www.example.com/")
 	path := filepath.Join(t.TempDir(), "urls.txt")
 	var b strings.Builder
-	for i := 0; i < 1001; i++ {
+	for i := range 1001 {
 		fmt.Fprintf(&b, "https://www.example.com/p%d\n", i)
 	}
 	b.WriteString("# comment\n\nhttps://www.example.com/p0\n")
