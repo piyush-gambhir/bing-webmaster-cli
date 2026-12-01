@@ -157,8 +157,7 @@ func execute(ctx context.Context, a *app, args []string) int {
 			}
 		}
 		payload := map[string]any{"error": message}
-		var apiErr *client.APIError
-		if errors.As(err, &apiErr) {
+		if apiErr, ok := errors.AsType[*client.APIError](err); ok {
 			payload["method"] = apiErr.Method
 			payload["http_status"] = apiErr.HTTPStatus
 			if apiErr.Name != "" {

@@ -38,7 +38,7 @@ func TestKeys(t *testing.T) {
 
 func TestPlanGroupsAndBatches(t *testing.T) {
 	var urls []string
-	for i := 0; i < MaxBatch+1; i++ {
+	for i := range MaxBatch + 1 {
 		urls = append(urls, fmt.Sprintf("https://a.example/%d", i))
 	}
 	urls = append(urls, "https://B.example/x", "https://a.example/0")

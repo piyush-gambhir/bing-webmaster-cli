@@ -58,7 +58,7 @@ func TestRegistryMatchesSnapshot(t *testing.T) {
 			continue
 		}
 		var want []string
-		for _, part := range strings.Split(match[1], ",") {
+		for part := range strings.SplitSeq(match[1], ",") {
 			fields := strings.Fields(part)
 			if len(fields) > 0 {
 				want = append(want, fields[len(fields)-1])

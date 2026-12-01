@@ -50,7 +50,7 @@ func TestMutatesMatchesRegistry(t *testing.T) {
 	walk = func(c *cobra.Command) {
 		if ops := c.Annotations["ops"]; c.Runnable() && ops != "" {
 			writes := false
-			for _, name := range strings.Split(ops, ",") {
+			for name := range strings.SplitSeq(ops, ",") {
 				op, _ := registry.Lookup(name)
 				writes = writes || op.Effect == registry.Write
 			}
