@@ -24,7 +24,9 @@ Where things go:
 
 Keep local input validation ahead of credential resolution and network requests. Adding or reclassifying a
 command requires updating the safety manifest digest after reviewing its annotations. Run `make docs` after
-changing commands or flags; CI fails when `docs/commands.md` or `docs/api-coverage.md` drift.
+changing commands or flags; CI fails when `docs/commands.md` or `docs/api-coverage.md` drift. Also update
+`README.md`, `bwt/SKILL.md`, `docs/llms.txt` (lists every top-level command), and `docs/CREDENTIALS.md` when
+commands, flags, or auth change.
 
 Submit changes through a pull request. Commits must be signed. The default branch requires linear history,
 resolved review threads, and passing Go CI and CodeQL checks.

@@ -12,7 +12,7 @@ export const metadata: Metadata = createPageMetadata({
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" effective="October 5, 2026">
+    <LegalPage title="Privacy Policy" effective="December 9, 2026">
       <p className="legal-page__lede">
         Bing Webmaster CLI (the <code>bwt</code> command-line tool) is an open-source
         program that runs entirely on your own computer. It does <strong>not</strong>{' '}
@@ -25,7 +25,8 @@ export default function PrivacyPage() {
         The CLI runs locally on your machine. The maintainer operates{' '}
         <strong>no backend servers</strong> and receives <strong>no data</strong> from
         your use of the tool. There is no analytics, no telemetry, no tracking, and
-        no advertising.
+        no advertising. The one exception is a bug report you (or an agent you run) choose to file with{' '}
+        <code>bwt report-bug</code>, described under Network connections.
       </p>
 
       <h2>2. Credentials &amp; local storage</h2>
@@ -37,7 +38,10 @@ export default function PrivacyPage() {
         <code>0600</code> permissions instead. Profile names, default sites, and
         IndexNow keys (which are public by design) live in{' '}
         <code>~/.config/bing-webmaster-cli/config.yaml</code>. Nothing is sent to the
-        maintainer or any third party.
+        maintainer or any third party. To support <code>bwt report-bug</code>, the CLI also keeps{' '}
+        <code>last-failure.json</code> (the last failed command, values removed and error scrubbed) and{' '}
+        <code>reports.json</code> (when reports were filed, to limit them to five a day) next to its
+        configuration, readable only by you.
       </p>
 
       <h2>3. Network connections</h2>
@@ -62,6 +66,16 @@ export default function PrivacyPage() {
           run <code>bwt update</code>, to find and download the latest release, and for the
           update notice described below. These requests contain no personal data.
         </li>
+        <li>
+          <strong>GitHub</strong>, only when you (or an agent you run) use{' '}
+          <code>bwt report-bug</code>: it files a bug report as a public issue on{' '}
+          <code>piyush-gambhir/bing-webmaster-cli</code> through your own GitHub CLI (<code>gh</code>), or prints
+          a link for you to open. The report holds the CLI version, operating system, auth method and the
+          last failed command with every value removed; tokens, emails, URLs, hosts, ids, names and
+          quoted text are scrubbed from the error and from what you write. Preview it with{' '}
+          <code>--dry-run</code>, or turn reporting off with <code>NO_BUG_REPORTS=1</code> or{' '}
+          <code>BWT_NO_BUG_REPORTS=1</code>.
+        </li>
       </ul>
       <p>
         The only background request is the update check: at most once a day, and only
@@ -70,7 +84,7 @@ export default function PrivacyPage() {
         in CI (when <code>CI</code> is set), or with <code>--quiet</code>, and you can turn
         it off by setting <code>BWT_NO_UPDATE_NOTIFIER=1</code> or{' '}
         <code>NO_UPDATE_NOTIFIER=1</code>. The maintainer is not a party to, and cannot
-        observe, any of these connections.
+        observe, any of these connections, except the bug reports you choose to file.
       </p>
 
       <h2>4. Data you access through the tool</h2>
