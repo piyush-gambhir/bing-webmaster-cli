@@ -1,0 +1,300 @@
+# Bing Webmaster CLI
+
+> An unofficial command-line interface for Bing Webmaster Tools, built mainly for coding agents. Search performance, crawl health, URL information, URL, content and sitemap submission, IndexNow, keyword research, and site settings. Covers all 59 non-obsolete methods of the Bing Webmaster JSON API plus IndexNow. Every command supports `-o json`, `-o yaml`, and `-o csv`.
+
+This is the machine-readable manual for the `bwt` command-line tool, for LLMs and coding agents.
+
+## About
+
+- **Binary:** `bwt`
+- **Unaffiliated:** independent open-source project; not affiliated with or endorsed by Microsoft.
+- **Platforms:** macOS, Linux, Windows. Go 1.27+ (toolchain 1.27.4) to build from source.
+- **Agent-friendly:** `-o json`, `--read-only`, `--dry-run`, `--no-input`, env-var configuration, data on stdout and messages on stderr, structured errors under `-o json`, and `bwt api methods -o json` lists every Bing method with its effect.
+- **Name clash:** Bitcoin Wallet Tracker also installs a `bwt` binary; `bwt doctor` warns when one shadows the other.
+
+## Links
+
+- Source: https://github.com/piyush-gambhir/bing-webmaster-cli
+- Docs site: https://projects.piyushgambhir.com/bing-webmaster-cli
+- Skill: https://github.com/piyush-gambhir/bing-webmaster-cli/blob/main/bwt/SKILL.md
+- Full command reference: https://github.com/piyush-gambhir/bing-webmaster-cli/blob/main/docs/commands.md
+- API coverage map: https://github.com/piyush-gambhir/bing-webmaster-cli/blob/main/docs/api-coverage.md
+- Credentials guide: https://github.com/piyush-gambhir/bing-webmaster-cli/blob/main/docs/CREDENTIALS.md
+
+## Install
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/piyush-gambhir/bing-webmaster-cli/main/install.sh | sh
+bwt update --yes --no-input   # later: self-update, SHA-256 verified
+```
+
+## Authenticate
+
+- `bwt auth login`: paste the API key from Bing Webmaster Tools > Settings > API Access > API Key (hidden prompt; piped stdin works). The key is checked with one `GetUserSites` call, then saved in the OS keychain, and a default site is picked. One key covers all your sites.
+- `BWT_API_KEY=...`: use a key without saving it (CI and agents).
+- `--access-token` / `BWT_ACCESS_TOKEN`: a bearer token obtained elsewhere.
+- Precedence: `--access-token` > `BWT_ACCESS_TOKEN` > `--api-key` > `BWT_API_KEY` > profile (`--profile` > `BWT_PROFILE` > current).
+- `bwt auth status -o json`: active credential source and site, no network call (`--verify` adds one).
+- No browser OAuth login: Bing's OAuth registration rejects loopback redirect URIs.
+
+## Global flags
+
+`-o/--output table|json|yaml|csv`, `-s/--site` (site URL exactly as in `sites list`, or a bare host), `--profile`, `--api-key`, `--access-token`, `--timeout` (default 30s), `--read-only`, `--dry-run` (writes print their requests and send nothing), `-y/--yes`, `--no-input`, `-q/--quiet`, `-v/--verbose` (method, redacted URL, status), `--raw` (Bing's wire JSON without date conversion).
+
+## Commands
+
+### api
+
+Call any Bing Webmaster API method directly
+
+- `bwt api methods`: List every Bing method: HTTP verb, read/write effect, status, and the command that calls it
+
+### auth
+
+Log in, inspect credentials, and manage profiles
+
+- `bwt auth list`: List saved profiles without secrets
+- `bwt auth login`: Save your Bing Webmaster API key and pick a default site
+- `bwt auth logout`: Delete the profile's saved API key (keeps its site and IndexNow keys)
+- `bwt auth status`: Show the active credential source without revealing secrets
+- `bwt auth use`: Set the default profile
+
+### block
+
+Block URLs from Bing results (Block URLs tool)
+
+- `bwt block add`: Block a page or directory from Bing results
+- `bwt block list`: List blocked URLs
+- `bwt block remove`: Unblock a URL
+
+### commands
+
+Offline command discovery for agents
+
+- `bwt commands resolve`: Show the command, effect and flags that arguments would run, without running them
+
+### completion
+
+Generate shell completion script
+
+### config
+
+Inspect configuration and select profiles
+
+- `bwt config list-profiles`: List saved profiles without secrets
+- `bwt config show`: Show the active credential source without revealing secrets
+- `bwt config use-profile`: Set the default profile
+
+### connected-pages
+
+Pages (such as social profiles) connected to your site
+
+- `bwt connected-pages add`: Connect a page to your site
+- `bwt connected-pages list`: List connected pages
+
+### crawl
+
+Crawl statistics, crawl issues, and crawl settings
+
+- `bwt crawl issues`: URLs with crawl issues, with the issue bitmask decoded
+- `bwt crawl set-settings`: Change hourly crawl rate or crawl boost
+- `bwt crawl settings`: Show crawl rate and crawl boost settings
+- `bwt crawl stats`: Daily crawl statistics
+
+### deeplink-blocks
+
+Block deep links (sitelinks) shown under a result
+
+- `bwt deeplink-blocks add`: Block a deep link
+- `bwt deeplink-blocks list`: List deep-link blocks
+- `bwt deeplink-blocks remove`: Remove a deep-link block
+
+### doctor
+
+Check configuration, credentials, site selection, and PATH
+
+### experimental
+
+Documented Bing methods that did not work in live checks
+
+- `bwt experimental site-move`: Site moves (Bing's site move tool)
+- `bwt experimental site-move list`: List submitted site moves
+- `bwt experimental site-move submit`: Tell Bing that content moved to a new location
+
+### fetch
+
+Fetch as Bingbot: request a fetch and read the results
+
+- `bwt fetch get`: Show a fetched URL's status, headers, and document
+- `bwt fetch list`: List fetch requests and whether they completed
+- `bwt fetch request`: Ask Bingbot to fetch a URL
+
+### geo
+
+Country or region targeting for pages, directories, or hosts
+
+- `bwt geo add`: Target a URL to a country or region
+- `bwt geo list`: List targeting settings
+- `bwt geo remove`: Remove a targeting setting
+
+### indexnow
+
+Notify Bing and other engines of new or changed URLs with IndexNow
+
+- `bwt indexnow key`: Create and check the IndexNow key for a host
+- `bwt indexnow key check`: Fetch the key file and confirm it matches
+- `bwt indexnow key generate`: Create a new key and save it for a host
+- `bwt indexnow submit`: Submit new, changed, or deleted URLs with IndexNow
+
+### keywords
+
+Bing keyword research (market data, not your site's performance)
+
+- `bwt keywords get`: Impressions for one query over a date range
+- `bwt keywords related`: Related queries with impressions over a date range
+- `bwt keywords stats`: Weekly impression history for one query
+
+### links
+
+Inbound links Bing has found
+
+- `bwt links counts`: Pages on your site with inbound link counts
+- `bwt links list`: Inbound links to one page, with anchor text
+
+### login
+
+Alias for auth login
+
+### params
+
+URL query parameters Bing should ignore when normalizing URLs
+
+- `bwt params add`: Add a parameter to ignore
+- `bwt params disable`: Disable a parameter
+- `bwt params enable`: Enable a parameter
+- `bwt params list`: List normalization parameters
+- `bwt params remove`: Remove a parameter
+
+### preview-blocks
+
+Block or allow page previews (snippets) in Bing results
+
+- `bwt preview-blocks add`: Block the preview for a URL
+- `bwt preview-blocks list`: List active page preview blocks
+- `bwt preview-blocks remove`: Remove a preview block
+
+### quota
+
+Remaining URL and content submission quota
+
+### report-bug
+
+Report a bug in this CLI to its maintainers (scrubbed GitHub issue)
+
+### sitemaps
+
+Sitemaps and feeds submitted to Bing
+
+- `bwt sitemaps get`: Show the sitemaps inside a sitemap index
+- `bwt sitemaps list`: List submitted sitemaps and feeds
+- `bwt sitemaps remove`: Remove a sitemap or feed
+- `bwt sitemaps submit`: Submit a sitemap or feed URL
+
+### sites
+
+List, add, verify, remove, and select sites
+
+- `bwt sites add`: Add a site to your account (it still needs verification)
+- `bwt sites list`: List the sites in your Bing Webmaster account
+- `bwt sites remove`: Remove a site from your account
+- `bwt sites use`: Set the profile's default site (local)
+- `bwt sites verify`: Ask Bing to verify ownership of a site
+
+### stats
+
+Search performance: Bing's top queries, pages, and traffic
+
+- `bwt stats detail`: Position detail for one query and page
+- `bwt stats page-queries`: Queries that lead to a page
+- `bwt stats pages`: Top pages
+- `bwt stats queries`: Top queries
+- `bwt stats query-pages`: Pages that rank for a query
+- `bwt stats query-traffic`: Traffic history for one query (top queries only)
+- `bwt stats summary`: Totals over the latest N days of site traffic, computed locally
+- `bwt stats traffic`: Site clicks and impressions by day
+
+### status
+
+Alias for auth status
+
+### submit
+
+Submit URLs to Bing (prefer indexnow submit for new or changed URLs)
+
+- `bwt submit content`: Push a page's full HTTP response to Bing (content submission)
+- `bwt submit urls`: Submit URLs with Bing's URL Submission API
+
+### update
+
+Update bwt to the latest release (SHA-256 verified)
+
+### url
+
+What Bing knows about a URL and the URLs under it
+
+- `bwt url children`: URLs under a URL, with crawl details and filters
+- `bwt url children-traffic`: Clicks and impressions for URLs under a URL
+- `bwt url info`: Crawl details for one URL
+- `bwt url traffic`: Clicks and impressions for one URL (window undocumented)
+
+### users
+
+Users and roles delegated on a site
+
+- `bwt users add`: Delegate access to a user
+- `bwt users list`: List users with access to the site
+- `bwt users remove`: Remove a user's delegated access
+
+### version
+
+Print build information
+
+## Reporting bugs
+
+`bwt report-bug -t "<what broke>" -d "<what you ran, expected, got>"` files a GitHub issue on
+piyush-gambhir/bing-webmaster-cli (label `agent-report`) through `gh`, or prints a prefilled link without it.
+The last failed command (within 15 minutes) and its error are attached. Everything is scrubbed first: the
+command keeps only command words and flag names; tokens, emails, URLs (site URLs included), hosts, IPs, ids
+and quoted text are removed. An open report with the same title gets a comment instead. Limit: 5 a day.
+`--dry-run` shows the report without filing. It needs no credentials and is not blocked by `--read-only`.
+Use it for CLI bugs, not for auth, permission, quota, input or Bing outage errors.
+
+## Conventions
+
+- Sites: `--site`/`-s` > `BWT_SITE` > the profile's default site (`bwt sites use SITE`). Use URLs exactly as `bwt sites list` prints them (scheme and trailing slash); a bare host is matched, and an ambiguous match is an error.
+- Performance data (`stats ...`) is Bing's top rows: the API has no server-side date range, limit, or paging. `--since`, `--until`, `--limit`, `--sort` work locally and JSON says `filtered_locally`. Never sum query or page rows into site totals; use `stats summary`.
+- Accepted is not indexed: `submit urls`, `submit content`, and `indexnow submit` report what Bing received. `url info` has no indexed verdict.
+- Empty `links` or `crawl issues` results do not prove the site is healthy.
+- JSON keeps Bing's field names (`Url`, `Clicks`) and drops `__type`; dates become RFC 3339 keeping Bing's offset; `--raw` prints the wire format.
+- Country codes (`geo`) and market codes (`deeplink-blocks`) are lowercased for you.
+- `--read-only` blocks every command that changes Bing state, local credentials, or the binary. Effects come from a registry of all Bing methods, not the HTTP verb. `bwt commands resolve -- <args>` reports a command's effect without running it.
+- Destructive commands (`sites remove`, `sitemaps remove`, `users remove`, `block add --request full-removal`, `submit content`, `experimental site-move submit`, `api` writes) and `update` confirm, or need `--yes` under `--no-input`.
+- No automatic retries. Throttling (`ThrottleUser`, `ThrottleHost`, HTTP 429) is reported, not retried. Check `bwt quota` before large `submit urls` runs; repeated submissions spend quota.
+- Prefer `bwt indexnow submit` for new or changed URLs: no Bing quota, and other engines receive it. It needs a key file hosted on the same host (`indexnow key generate`, then `indexnow key check`).
+
+## Environment variables
+
+| Variable | Meaning |
+| --- | --- |
+| `BWT_API_KEY` | API key; overrides saved profiles |
+| `BWT_ACCESS_TOKEN` | Bearer token; overrides everything else |
+| `BWT_OAUTH_API_HOST` | `ssl.bing.com` sends bearer calls there instead of `www.bing.com` |
+| `BWT_PROFILE`, `BWT_SITE` | Default profile and site |
+| `BWT_CONFIG` | Config file path (default `~/.config/bing-webmaster-cli/config.yaml`, XDG-aware) |
+| `BWT_INDEXNOW_KEY` | IndexNow key for submissions |
+| `BWT_READ_ONLY`, `BWT_NO_INPUT`, `BWT_QUIET`, `BWT_VERBOSE` | Behavior switches (`1` or `true`) |
+| `BWT_NO_UPDATE_NOTIFIER`, `NO_UPDATE_NOTIFIER` | Turn off the daily update notice (also off under `CI`) |
+
+## Errors
+
+Exit code 1 (a crash exits 2 and suggests `bwt report-bug`). Under `-o json` stderr is `{"error": "...", "method": "...", "http_status": N, "api_error_code": N, "api_error_name": "..."}` (Bing fields when Bing answered; `retry_after` when throttled). Common names: `InvalidApiKey` (log in again), `NotAuthorized` (wrong site URL or no access), `ThrottleUser`/`ThrottleHost` (stop; do not loop), `UnknownError` on URL methods (Bing gave no reason; never report it as "not indexed"). API keys are redacted from errors and logs.

@@ -905,6 +905,45 @@ Bing methods: GetUrlSubmissionQuota, GetContentSubmissionQuota.
 bwt quota
 ```
 
+## bwt report-bug
+
+Report a bug in this CLI to its maintainers (scrubbed GitHub issue)
+
+Report a bug in this CLI as a GitHub issue on piyush-gambhir/bing-webmaster-cli.
+
+Use it when the CLI itself misbehaves: a crash, wrong or missing output, a
+confusing error, a flag that does not work, or a missing feature you needed.
+Not for login problems, typos, permission errors, quota limits or Bing outages.
+
+The last failed bwt command (if it failed in the last 15 minutes) is attached
+automatically. Everything is scrubbed before it leaves your machine: the
+command keeps only its words and flag names, and tokens, emails, URLs (your
+site URLs included), hosts, IPs, ids and quoted text are removed from the error
+and from your title and description. The report includes the CLI version, OS
+and auth method, never your sites or account.
+
+Filed with the GitHub CLI (gh) when it is installed and signed in; an open
+report with the same title gets a comment instead of a duplicate. Without gh,
+a prefilled link to open the issue is printed. At most 5 reports a day.
+--dry-run shows the report without filing it. Needs no Bing credentials and is
+not blocked by --read-only.
+
+```text
+bwt report-bug [flags]
+```
+
+```bash
+  bwt report-bug -t "stats query ignores --from" -d "Ran stats query --from 2026-01-01; rows started in 2025"
+  bwt report-bug -t "crash on crawl issues" --dry-run
+```
+
+```text
+  -d, --description string     What you ran, what you expected, what happened instead
+      --last[=true|false]      Attach the last failed command even if it is older than 15 minutes
+      --no-last[=true|false]   Do not attach the last failed command
+  -t, --title string           One line: what broke (required)
+```
+
 ## bwt sitemaps
 
 Sitemaps and feeds submitted to Bing

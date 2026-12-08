@@ -33,6 +33,11 @@ day (an anonymous request with no account or usage data; not the GitHub API) to 
 terminal or `CI` is set, and `BWT_NO_UPDATE_NOTIFIER=1`, `NO_UPDATE_NOTIFIER=1`, or `--quiet` turns it off.
 The result is cached in `update-check.json` in the config directory.
 
+`bwt report-bug` files public GitHub issues. Before anything leaves the machine it masks every command
+argument and removes tokens, emails, URLs (site URLs included), hosts, IPs, and ids from the error text and
+from the title and description; only the version, OS, and auth method name are added. Its local state
+(`last-failure.json`, `reports.json`) is written with mode 0600 in the config directory.
+
 Releases are immutable once published and include SBOMs and signed build-provenance attestations; verify an
 archive with `gh attestation verify <archive> --repo piyush-gambhir/bing-webmaster-cli`.
 

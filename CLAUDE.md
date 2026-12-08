@@ -34,5 +34,15 @@ Use `bwt --help` and `docs/commands.md` for current flags; `bwt/SKILL.md` has op
 - Document user-visible changes in README.md, docs/, `bwt/SKILL.md`, and the guide pages in
   `web/content/docs/`. The site's command reference and API coverage pages are generated from `docs/` by
   `web/scripts/sync-reference.mjs`; never edit `web/content/docs/reference/` by hand (it is gitignored).
+- When commands, flags, or auth change, also update `docs/llms.txt` (every top-level command is listed there)
+  and `docs/CREDENTIALS.md`.
 - Releases: bump `cli-go/VERSION` in a pull request; merging to `main` tags and publishes it (see
   CONTRIBUTING.md). Never push release tags by hand. `main` requires pull requests and passing checks.
+
+## Bug reports from agents
+
+`bwt report-bug` (`cmd/report.go`, `internal/report`) files scrubbed GitHub issues labeled `agent-report`.
+`execute` in `cmd/root.go` records every failed command (masked) and panic for it. `internal/report` is
+copied verbatim from linear-cli and is dependency-free; keep the copies in sync. `reportHosts` may list only
+public hosts that are identical for every user: site URLs identify the user and must stay scrubbed. Triage
+with `gh issue list -R piyush-gambhir/bing-webmaster-cli --label agent-report`.

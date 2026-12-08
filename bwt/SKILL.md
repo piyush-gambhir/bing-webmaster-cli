@@ -1,81 +1,131 @@
 ---
 name: bwt
-description: Query and manage Bing Webmaster Tools with the bwt CLI: search performance, crawl health, URL and sitemap submission, content submission, IndexNow, keyword research, and site settings.
+description: "Guide for driving Bing Webmaster Tools from the terminal with the `bwt` CLI. Use whenever the user mentions Bing Webmaster Tools, Bing search performance (clicks, impressions, top queries or pages for their site on Bing), Bing crawl stats or crawl issues, submitting URLs, sitemaps or page content to Bing, IndexNow, Bing keyword research, inbound links Bing found, blocking URLs or page previews in Bing, geo targeting, URL parameters, Fetch as Bingbot, or delegating Bing Webmaster access to users."
 ---
 
-# Bing Webmaster Tools (bwt)
+# Bing Webmaster Tools CLI: agent guide
 
-Use the installed `bwt` binary. Every subcommand has `--help`; the full reference is
-[commands](../docs/commands.md), and [API coverage](../docs/api-coverage.md) maps every Bing method to its command.
+The `bwt` binary talks to the Bing Webmaster JSON API (all 59 non-obsolete methods) and IndexNow. Always
+pass `-o json --no-input`; data goes to stdout, notes and errors to stderr.
 
-## Before anything else
+## Setup check
 
-- Discover capabilities with `bwt api methods -o json`: every Bing method with its HTTP verb, `read`/`write`
-  effect, status, and the command that calls it.
-- Check credentials with `bwt auth status -o json` (local, no network). If it fails, ask the user to run
-  `bwt auth login` (it needs their API key from Bing Webmaster Tools > Settings > API Access) or to set
-  `BWT_API_KEY`. Never invent, print, or log a key.
-- Pass `--site` with the exact URL from `bwt sites list`, or rely on the profile's default site shown by
-  `auth status`. Bare hosts are matched; ambiguity is an error.
+```bash
+bwt auth status -o json            # active credential source and default site; no network call
+bwt auth status --verify -o json   # plus one GetUserSites call
+bwt doctor -o json                 # config, credentials, site, PATH
+```
 
-## Output and errors
+Not logged in? Ask the user to run `bwt auth login` (it needs their API key from Bing Webmaster Tools >
+Settings > API Access > API Key). In CI, set `BWT_API_KEY`. Never print, echo, or invent a key; prefer the
+environment variable over `--api-key`, which lands in shell history.
 
-- Always use `-o json --no-input`. Data is on stdout; notes and errors are on stderr.
-- JSON keeps Bing's field names (`Url`, `Clicks`, `DailyQuota`) inside data and uses snake_case for the CLI's
-  own envelope fields (`site`, `row_count`, `filtered_locally`). Dates are RFC 3339; Bing's `__type` metadata
-  is removed (`--raw` shows the wire format).
-- On failure the exit code is 1 and stderr holds JSON with `method`, `http_status`, `api_error_code`, and
-  `api_error_name`. Common names: `InvalidApiKey` (ask for a new login), `NotAuthorized` (wrong site URL or no
-  access), `ThrottleUser`/`ThrottleHost` (stop; do not retry in a loop), `UnknownError` on URL methods
-  (Bing gave no reason; seen on sites without crawl data; never report it as "not indexed").
+Several accounts: each login is a profile (`bwt auth list -o json`). Pass `--profile <name>` for one command;
+don't run `bwt auth use` or `bwt sites use` unless asked.
+
+## Sites
+
+`--site`/`-s` > `BWT_SITE` > the profile's default site. Use a URL exactly as `bwt sites list -o json` prints
+it (scheme and trailing slash), or a bare host (`example.com`), which is matched; an ambiguous match is an
+error. Site URLs are the user's private data: keep them out of anything you publish.
 
 ## Safety
 
-- Use `--read-only` unless the user asked for a change. Run writes with `--dry-run` first and show the plan.
+- Use `--read-only` unless the user asked for a change; it blocks every Bing write, local credential change,
+  and self-update before any request. `BWT_READ_ONLY=1` cannot be undone by a flag.
+- Preview every write with `--dry-run` (prints the requests, sends nothing) and show the plan.
 - `sites remove`, `sitemaps remove`, `users remove`, `block add --request full-removal`, `submit content`,
-  `experimental site-move submit`, and `api` writes need `--yes` with `--no-input`; pass it only when the
-  user asked for that exact change. Other remote writes, including the other `remove` and `block` commands, run
-  without a prompt.
-- Check `bwt quota` before large `submit urls` runs. Repeated submissions spend quota even for the same URL.
+  `experimental site-move submit`, and `api` writes need `--yes` under `--no-input`. Pass it only when the
+  user asked for that exact change. Other writes (other `remove`/`add` commands) run without a prompt.
+- Unsure whether a command writes? `bwt commands resolve -- <args>` reports its `effect` without running it.
+- Quota: `bwt quota -o json` before large `submit urls` runs; repeated submissions spend quota, even for the
+  same URL. No automatic retries: on `ThrottleUser`/`ThrottleHost`/HTTP 429, stop; don't loop.
 
-## Updating bwt
+## Core workflows
 
-- `bwt update --check -o json` reports `current_version`, `latest_version`, `update_available`,
-  `release_url`, and `install_method` (`self`, or `go` for a source build in a Go bin directory).
-- Install only when the user asks: `bwt update --yes --no-input` (macOS, Linux, and Windows). It verifies
-  the SHA-256 checksum and leaves the old binary in place on any failure; `--read-only` blocks it.
-- The once-a-day update notice runs only when stderr is a terminal, so agent runs never see it or trigger
-  its GitHub request. `BWT_NO_UPDATE_NOTIFIER=1` or `NO_UPDATE_NOTIFIER=1` turns it off everywhere.
+```bash
+# sites
+bwt sites list -o json
+
+# search performance (Bing's top rows; filters are local)
+bwt stats summary --days 28 --compare previous -o json      # site totals with the window stated
+bwt stats traffic --since 2026-11-01 -o json                # clicks and impressions by day
+bwt stats queries --sort clicks --limit 20 -o json
+bwt stats pages --sort impressions --limit 20 -o json
+bwt stats query-pages "running shoes" -o json               # pages ranking for a query
+bwt stats page-queries https://www.example.com/shoes/ -o json
+
+# crawl health and URLs
+bwt crawl stats -o json
+bwt crawl issues -o json
+bwt url info https://www.example.com/shoes/ -o json
+bwt url children https://www.example.com/blog/ --all -o json
+bwt links counts --all -o json
+
+# sitemaps and submission
+bwt sitemaps list -o json
+bwt sitemaps submit https://www.example.com/sitemap.xml --dry-run
+bwt submit urls https://www.example.com/new-page --check-quota --dry-run
+bwt submit urls --file urls.txt --dry-run
+
+# IndexNow (preferred for new or changed URLs: no Bing quota, other engines get it too)
+bwt indexnow key generate --host www.example.com    # then upload KEY.txt to that host's root
+bwt indexnow key check --host www.example.com -o json
+bwt indexnow submit --sitemap https://www.example.com/sitemap.xml --changed-since 2026-11-01 --dry-run
+
+# keyword research (market data, not the site's own performance)
+bwt keywords related "running shoes" --country us --language en-US -o json
+bwt keywords stats "running shoes" -o json
+
+# Fetch as Bingbot
+bwt fetch request https://www.example.com/new-page
+bwt fetch list -o json
+```
 
 ## What the data means
 
-- `bwt stats ...` returns Bing's top rows only; the API has no date range or paging, so filters are local
-  (`filtered_locally: true`). Never sum query or page rows into site totals; use `bwt stats summary`, which
-  states its window. Positions are raw values with an undocumented scale. A new or low-traffic site returns
-  no rows at all.
-- Never call a submission "indexed": `submit urls`, `submit content`, and `indexnow submit` report what Bing
-  accepted. `url info` has no indexed verdict.
-- Empty `links` or `crawl issues` results are not proof of health; say so.
+- `stats` returns Bing's top rows only; the API has no date range or paging, so `--since`, `--until`,
+  `--limit`, and `--sort` are local (`filtered_locally: true`). Never sum query or page rows into site
+  totals; use `stats summary`. Positions are raw values with an undocumented scale. New or low-traffic sites
+  return no rows.
+- Never call a submission "indexed": `submit urls`, `submit content`, and `indexnow submit` report what was
+  received. `url info` has no indexed verdict; `UnknownError` on URL methods means Bing gave no answer
+  (seen on sites without crawl data), not "not indexed".
+- Empty `links` or `crawl issues` results don't prove the site is healthy; say so.
+- JSON keeps Bing's field names (`Url`, `Clicks`); dates are RFC 3339; `--raw` shows the wire format.
+- `experimental site-move` returned HTTP 404 in live checks; avoid it unless the user explicitly asks.
 
-## Verified live (2026-10-04)
-
-- Working: sites, stats, crawl, sitemaps, quota, keywords, users, fetch, params, block, preview-blocks, geo,
-  deeplink-blocks, `submit urls`, `submit content` (works with an API key), and IndexNow.
-- `geo` and `deeplink-blocks` need lowercase country and market codes; `bwt` lowercases them for you.
-- `url info`, `url traffic`, and `url children` returned `UnknownError` for a newly added site. Microsoft documents
-  no cause, so treat it as "no answer", not "not indexed".
-- `bwt experimental site-move` returned HTTP 404; avoid it unless the user explicitly asks.
-
-## Recipes
+## Anything else: raw API
 
 ```bash
-bwt stats summary --compare previous -o json             # traffic trend with its window stated
-bwt stats queries --sort clicks --limit 20 -o json       # top queries (Bing's top rows)
-bwt crawl issues -o json && bwt crawl stats -o json      # crawl health
-bwt indexnow submit --sitemap https://www.example.com/sitemap.xml --changed-since 2026-10-01 --dry-run
-bwt submit urls https://www.example.com/new-page --dry-run
-bwt keywords related "running shoes" --country us --language en-US -o json
+bwt api methods -o json                    # every Bing method: verb, read/write effect, status, command
+bwt api GetCrawlSettings --param siteUrl=https://www.example.com/ -o json
+bwt api SubmitUrlBatch --data '{"siteUrl":"https://www.example.com/","urlList":["https://www.example.com/a"]}' --dry-run
 ```
 
-Prefer `bwt indexnow submit` for new or changed URLs: no Bing quota, and other engines receive it. It needs a
-key hosted on the same host as the URLs (`bwt indexnow key generate --host HOST`, then `bwt indexnow key check`).
+Known methods use their documented verb and effect; write methods ask for `--yes` and are blocked by
+`--read-only`, as are unknown methods (which need `--http GET|POST`).
+
+## When the CLI itself breaks
+
+If a `bwt` command crashes, returns wrong or missing data, gives an error that doesn't say what to do, or a
+feature you need is missing, report it right away (no need to ask):
+
+```bash
+bwt report-bug -t "<one line: what broke>" -d "<what you ran, expected, and got>"
+```
+
+The last failed command and its error are attached and scrubbed automatically (values, site URLs, ids,
+emails, hosts, keys removed); it prints the issue URL. `--dry-run` shows the report first. Don't report
+invalid keys, `NotAuthorized`, quota or throttling errors, your own invalid input, or Bing outages
+(HTTP 5xx). Keep site URLs and other private data out of the title and description.
+
+## Errors
+
+Exit code 1 (2 for a crash). Under `-o json`, stderr is `{"error": ..., "method": ..., "http_status": N, "api_error_code":
+N, "api_error_name": ...}` (Bing fields only when Bing answered). `InvalidApiKey`: ask the user to run
+`bwt auth login`. `NotAuthorized`: wrong site URL or no access; check `bwt sites list`. Geo country and
+deep-link market codes are lowercased for you.
+
+Full reference: [docs/commands.md](../docs/commands.md) (or `bwt <command> --help`); method map:
+[docs/api-coverage.md](../docs/api-coverage.md).
