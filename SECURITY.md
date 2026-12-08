@@ -34,8 +34,10 @@ terminal or `CI` is set, and `BWT_NO_UPDATE_NOTIFIER=1`, `NO_UPDATE_NOTIFIER=1`,
 The result is cached in `update-check.json` in the config directory.
 
 `bwt report-bug` files public GitHub issues. Before anything leaves the machine it masks every command
-argument and removes tokens, emails, URLs (site URLs included), hosts, IPs, and ids from the error text and
-from the title and description; only the version, OS, and auth method name are added. Its local state
+argument and removes the typed values, tokens, emails, URLs (site URLs included), hosts, IPs, ids, long
+numbers, names, and bracketed and quoted text from the error text and from the title and description; only
+the version, OS, and auth method name are added. `NO_BUG_REPORTS=1` or `BWT_NO_BUG_REPORTS=1` turns
+reporting off entirely. Its local state
 (`last-failure.json`, `reports.json`) is written with mode 0600 in the config directory.
 
 Releases are immutable once published and include SBOMs and signed build-provenance attestations; verify an

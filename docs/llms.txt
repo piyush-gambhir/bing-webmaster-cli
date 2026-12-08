@@ -261,13 +261,18 @@ Print build information
 
 ## Reporting bugs
 
-`bwt report-bug -t "<what broke>" -d "<what you ran, expected, got>"` files a GitHub issue on
+`bwt report-bug -t "<what broke>" -d "<what you ran, expected, got>"` files a public GitHub issue on
 piyush-gambhir/bing-webmaster-cli (label `agent-report`) through `gh`, or prints a prefilled link without it.
 The last failed command (within 15 minutes) and its error are attached. Everything is scrubbed first: the
-command keeps only command words and flag names; tokens, emails, URLs (site URLs included), hosts, IPs, ids
-and quoted text are removed. An open report with the same title gets a comment instead. Limit: 5 a day.
-`--dry-run` shows the report without filing. It needs no credentials and is not blocked by `--read-only`.
-Use it for CLI bugs, not for auth, permission, quota, input or Bing outage errors.
+command keeps only command words and flag names; the values typed on it are also removed from the error, as
+are tokens, emails, URLs (site URLs included), hosts, IPs, ids, numbers of 6+ digits, names after words like
+"site" or "user", bracketed and quoted text, and non-English words. Reports are public: keep site URLs,
+names and ids out of the title and description. An open report with the same title gets a comment instead.
+Limit: 5 a day. `--dry-run` shows the report without filing. It needs no credentials and is not blocked by
+`--read-only`. Use it for CLI bugs, not for auth, permission, quota, input or Bing outage errors.
+
+Turn reporting off with `NO_BUG_REPORTS=1` (every CLI that has report-bug) or `BWT_NO_BUG_REPORTS=1`: no
+failure is recorded and `report-bug` refuses to file.
 
 ## Conventions
 
@@ -294,7 +299,8 @@ Use it for CLI bugs, not for auth, permission, quota, input or Bing outage error
 | `BWT_INDEXNOW_KEY` | IndexNow key for submissions |
 | `BWT_READ_ONLY`, `BWT_NO_INPUT`, `BWT_QUIET`, `BWT_VERBOSE` | Behavior switches (`1` or `true`) |
 | `BWT_NO_UPDATE_NOTIFIER`, `NO_UPDATE_NOTIFIER` | Turn off the daily update notice (also off under `CI`) |
+| `BWT_NO_BUG_REPORTS`, `NO_BUG_REPORTS` | Turn off `report-bug` and the recording of failed commands |
 
 ## Errors
 
-Exit code 1 (a crash exits 2 and suggests `bwt report-bug`). Under `-o json` stderr is `{"error": "...", "method": "...", "http_status": N, "api_error_code": N, "api_error_name": "..."}` (Bing fields when Bing answered; `retry_after` when throttled). Common names: `InvalidApiKey` (log in again), `NotAuthorized` (wrong site URL or no access), `ThrottleUser`/`ThrottleHost` (stop; do not loop), `UnknownError` on URL methods (Bing gave no reason; never report it as "not indexed"). API keys are redacted from errors and logs.
+Exit code 1 (a crash exits 2 and suggests `bwt report-bug` unless bug reports are turned off). Under `-o json` stderr is `{"error": "...", "method": "...", "http_status": N, "api_error_code": N, "api_error_name": "..."}` (Bing fields when Bing answered; `retry_after` when throttled). Common names: `InvalidApiKey` (log in again), `NotAuthorized` (wrong site URL or no access), `ThrottleUser`/`ThrottleHost` (stop; do not loop), `UnknownError` on URL methods (Bing gave no reason; never report it as "not indexed"). API keys are redacted from errors and logs.

@@ -109,3 +109,51 @@ func TestReportBugWithoutGHPrintsLink(t *testing.T) {
 		t.Fatalf("%d %q %q", code, out, stderr)
 	}
 }
+
+func TestReportBugRemovesTypedValuesFromError(t *testing.T) {
+	isolate(t)
+	t.Setenv("BWT_NO_UPDATE_NOTIFIER", "1")
+	fakeGH(t, `[]`)
+	t.Setenv("BWT_API_KEY", "bwtkey0123456789abcdef")
+	f := &fake{handle: func(*http.Request, string) *http.Response {
+		return reply(400, `{"ErrorCode":3,"Message":"InvalidParameter: no data for zorblaxco widgets"}`)
+	}}
+	if code, _, _ := runExecute(f, "keywords", "stats", "zorblaxco widgets"); code == 0 {
+		t.Fatal("expected the keyword call to fail")
+	}
+	t.Setenv("BWT_API_KEY", "")
+	code, out, stderr := runExecute(nil, "report-bug", "-t", "keywords stats fails", "--dry-run")
+	if code != 0 || !strings.Contains(out, "### Error") || !strings.Contains(out, "InvalidParameter") {
+		t.Fatalf("%d %q %q", code, out, stderr)
+	}
+	if strings.Contains(strings.ToLower(out), "zorblaxco") {
+		t.Fatalf("report kept a typed value:\n%s", out)
+	}
+}
+
+func TestReportBugOffSwitch(t *testing.T) {
+	isolate(t)
+	t.Setenv("BWT_NO_UPDATE_NOTIFIER", "1")
+	log := fakeGH(t, `[]`)
+	t.Setenv("BWT_API_KEY", "bwtkey0123456789abcdef")
+	t.Setenv("BWT_NO_BUG_REPORTS", "1")
+	f := &fake{handle: func(*http.Request, string) *http.Response {
+		return reply(400, `{"ErrorCode":3,"Message":"InvalidParameter"}`)
+	}}
+	if code, _, _ := runExecute(f, "keywords", "stats", "widgets"); code == 0 {
+		t.Fatal("expected the keyword call to fail")
+	}
+	if _, err := os.Stat(filepath.Join(filepath.Dir(os.Getenv("BWT_CONFIG")), "last-failure.json")); err == nil {
+		t.Fatal("a failure was recorded with BWT_NO_BUG_REPORTS=1")
+	}
+	code, _, stderr := runExecute(nil, "report-bug", "-t", "something broke")
+	if code == 0 || !strings.Contains(stderr, "BWT_NO_BUG_REPORTS") {
+		t.Fatalf("report-bug while off: %d %q", code, stderr)
+	}
+	if calls, _ := os.ReadFile(log); len(calls) != 0 {
+		t.Fatalf("gh was called while reporting is off: %s", calls)
+	}
+	if msg := crashed("boom"); strings.Contains(msg, "report-bug") {
+		t.Fatalf("crash hint mentions report-bug while off: %q", msg)
+	}
+}

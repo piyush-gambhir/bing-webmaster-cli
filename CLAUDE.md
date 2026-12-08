@@ -41,8 +41,11 @@ Use `bwt --help` and `docs/commands.md` for current flags; `bwt/SKILL.md` has op
 
 ## Bug reports from agents
 
-`bwt report-bug` (`cmd/report.go`, `internal/report`) files scrubbed GitHub issues labeled `agent-report`.
-`execute` in `cmd/root.go` records every failed command (masked) and panic for it. `internal/report` is
-copied verbatim from linear-cli and is dependency-free; keep the copies in sync. `reportHosts` may list only
+`bwt report-bug` (`cmd/report.go`, `internal/report`) files scrubbed public GitHub issues labeled
+`agent-report`. `execute` in `cmd/root.go` records every failed command (masked, with its typed values
+removed from the error via `MaskArgsValues` and `Config.Values`) and panic for it. `NO_BUG_REPORTS` or
+`BWT_NO_BUG_REPORTS` turns all of it off (`report.Disabled`), including the crash hint. Reports are public,
+so scrubbing errs toward removing too much. `internal/report` is dependency-free and copied verbatim from
+the reference copy in linear-cli; never edit it here, change it there first and keep the copies in sync. `reportHosts` may list only
 public hosts that are identical for every user: site URLs identify the user and must stay scrubbed. Triage
 with `gh issue list -R piyush-gambhir/bing-webmaster-cli --label agent-report`.

@@ -115,10 +115,13 @@ feature you need is missing, report it right away (no need to ask):
 bwt report-bug -t "<one line: what broke>" -d "<what you ran, expected, and got>"
 ```
 
-The last failed command and its error are attached and scrubbed automatically (values, site URLs, ids,
-emails, hosts, keys removed); it prints the issue URL. `--dry-run` shows the report first. Don't report
-invalid keys, `NotAuthorized`, quota or throttling errors, your own invalid input, or Bing outages
-(HTTP 5xx). Keep site URLs and other private data out of the title and description.
+The last failed command and its error are attached and scrubbed automatically (values you typed, site
+URLs, ids, names, numbers, emails, hosts, keys removed); it prints the issue URL. `--dry-run` shows the
+report first. Reports are **public**: describe the behavior, never the data. No site URLs, domains,
+keywords, account or people names, and no ids in the title or description. Don't report invalid keys,
+`NotAuthorized`, quota or throttling errors, your own invalid input, or Bing outages (HTTP 5xx). If it
+says bug reports are turned off (`NO_BUG_REPORTS` or `BWT_NO_BUG_REPORTS`), don't report and don't work
+around it.
 
 ## Errors
 

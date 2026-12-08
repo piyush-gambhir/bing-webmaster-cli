@@ -90,3 +90,4 @@ overwrite each other. Without a keychain service, login stops unless you pass `-
 | `BWT_QUIET` | `1`/`true` hides informational stderr output |
 | `BWT_VERBOSE` | `1`/`true` logs method, redacted URL, and status |
 | `BWT_NO_UPDATE_NOTIFIER` / `NO_UPDATE_NOTIFIER` | Turn off the daily update notice (also off under `CI`) |
+| `BWT_NO_BUG_REPORTS` / `NO_BUG_REPORTS` | Turn off `report-bug` and the recording of failed commands |

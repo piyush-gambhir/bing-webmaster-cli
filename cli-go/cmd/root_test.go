@@ -59,7 +59,8 @@ func isolate(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("BWT_CONFIG", filepath.Join(dir, "config.yaml"))
 	for _, name := range []string{"BWT_API_KEY", "BWT_ACCESS_TOKEN", "BWT_PROFILE", "BWT_SITE", "BWT_NO_INPUT", "BWT_QUIET", "BWT_VERBOSE",
-		"BWT_READ_ONLY", "BWT_CLIENT_ID", "BWT_CLIENT_SECRET", "BWT_INDEXNOW_KEY", "BWT_OAUTH_API_HOST"} {
+		"BWT_READ_ONLY", "BWT_CLIENT_ID", "BWT_CLIENT_SECRET", "BWT_INDEXNOW_KEY", "BWT_OAUTH_API_HOST",
+		"BWT_NO_BUG_REPORTS", "NO_BUG_REPORTS"} {
 		t.Setenv(name, "")
 	}
 }

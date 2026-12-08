@@ -103,8 +103,10 @@ Agents should read [bwt/SKILL.md](bwt/SKILL.md). The essentials:
 - `bwt auth status -o json` shows the active credential and site without a network call.
 - Use `--read-only` by default and `--dry-run` before any write; destructive commands need `--yes`.
 - `bwt commands resolve -- <args>` says whether a command line would read or write, without running it.
-- `bwt report-bug -t "what broke"` files a scrubbed GitHub issue (with the last failed command attached) so
-  agents can report CLI bugs as they hit them. Site URLs, emails, ids, and keys are removed first.
+- `bwt report-bug -t "what broke"` files a scrubbed, public GitHub issue (with the last failed command
+  attached) so agents can report CLI bugs as they hit them. Values you typed, site URLs, emails, ids, names,
+  and keys are removed first. Preview with `--dry-run`; turn it off with `NO_BUG_REPORTS=1` (all CLIs) or
+  `BWT_NO_BUG_REPORTS=1`.
 - LLM manual: [docs/llms.txt](docs/llms.txt).
 
 ## Commands
@@ -152,6 +154,7 @@ loopback redirect a CLI needs.
 | `BWT_INDEXNOW_KEY` | IndexNow key for submissions |
 | `BWT_NO_INPUT`, `BWT_QUIET`, `BWT_VERBOSE`, `BWT_READ_ONLY` | Behavior switches (`1` or `true`) |
 | `BWT_NO_UPDATE_NOTIFIER`, `NO_UPDATE_NOTIFIER` | Turn off the daily release check and update notice (any value) |
+| `BWT_NO_BUG_REPORTS`, `NO_BUG_REPORTS` | Turn off `report-bug` and the recording of failed commands |
 
 ## Sites
 

@@ -909,7 +909,7 @@ bwt quota
 
 Report a bug in this CLI to its maintainers (scrubbed GitHub issue)
 
-Report a bug in this CLI as a GitHub issue on piyush-gambhir/bing-webmaster-cli.
+Report a bug in this CLI as a public GitHub issue on piyush-gambhir/bing-webmaster-cli.
 
 Use it when the CLI itself misbehaves: a crash, wrong or missing output, a
 confusing error, a flag that does not work, or a missing feature you needed.
@@ -919,8 +919,13 @@ The last failed bwt command (if it failed in the last 15 minutes) is attached
 automatically. Everything is scrubbed before it leaves your machine: the
 command keeps only its words and flag names, and tokens, emails, URLs (your
 site URLs included), hosts, IPs, ids and quoted text are removed from the error
-and from your title and description. The report includes the CLI version, OS
-and auth method, never your sites or account.
+and from your title and description, as are the values you typed if Bing echoes
+them back. The report includes the CLI version, OS and auth method, never your
+sites or account.
+
+Reports are public. To turn reporting off, set NO_BUG_REPORTS=1 (every CLI by
+this author) or BWT_NO_BUG_REPORTS=1 (this one): nothing is recorded and
+report-bug refuses to file.
 
 Filed with the GitHub CLI (gh) when it is installed and signed in; an open
 report with the same title gets a comment instead of a duplicate. Without gh,
