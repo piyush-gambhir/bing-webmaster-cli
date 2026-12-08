@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"runtime/debug"
 	"strings"
 	"sync"
 	"time"
@@ -99,7 +100,7 @@ func newRoot(a *app) *cobra.Command {
 	root.AddCommand(a.authCmd(), a.configCmd(), a.sitesCmd(), a.statsCmd(), a.crawlCmd(), a.urlCmd(),
 		a.linksCmd(), a.connectedPagesCmd(), a.sitemapsCmd(), a.submitCmd(), a.quotaCmd(), a.indexnowCmd(),
 		a.keywordsCmd(), a.fetchCmd(), a.usersCmd(), a.paramsCmd(), a.blockCmd(), a.previewBlocksCmd(),
-		a.geoCmd(), a.deepLinkBlocksCmd(), a.experimentalCmd(), a.apiCmd(), a.doctorCmd(), a.updateCmd(), a.commandsCmd())
+		a.geoCmd(), a.deepLinkBlocksCmd(), a.experimentalCmd(), a.apiCmd(), a.doctorCmd(), a.updateCmd(), a.commandsCmd(), a.reportBugCmd())
 	login := a.loginCmd()
 	login.Short = "Alias for auth login"
 	root.AddCommand(login)
@@ -145,10 +146,17 @@ func Run(ctx context.Context, args []string, in io.Reader, out, errOut io.Writer
 	return execute(ctx, &app{in: in, out: out, errOut: errOut}, args)
 }
 
-func execute(ctx context.Context, a *app, args []string) int {
+func execute(ctx context.Context, a *app, args []string) (code int) {
 	errOut := a.errOut
 	root := newRoot(a)
 	root.SetArgs(args)
+	defer func() {
+		if r := recover(); r != nil {
+			a.recordFailure(root, args, fmt.Errorf("panic: %v\n%s", r, debug.Stack()))
+			fmt.Fprint(errOut, crashed(r))
+			code = 2
+		}
+	}()
 	if err := root.ExecuteContext(ctx); err != nil {
 		message := err.Error()
 		for _, secret := range []string{a.apiKey, a.accessToken, os.Getenv("BWT_API_KEY"), os.Getenv("BWT_ACCESS_TOKEN")} {
@@ -156,6 +164,7 @@ func execute(ctx context.Context, a *app, args []string) int {
 				message = strings.ReplaceAll(message, secret, "[REDACTED]")
 			}
 		}
+		a.recordFailure(root, args, errors.New(message))
 		payload := map[string]any{"error": message}
 		if apiErr, ok := errors.AsType[*client.APIError](err); ok {
 			payload["method"] = apiErr.Method
