@@ -8,7 +8,7 @@ This is the machine-readable manual for the `bwt` command-line tool, for LLMs an
 
 - **Binary:** `bwt`
 - **Unaffiliated:** independent open-source project; not affiliated with or endorsed by Microsoft.
-- **Platforms:** macOS, Linux, Windows. Go 1.27+ (toolchain 1.27.4) to build from source.
+- **Platforms:** macOS, Linux, Windows. Go 1.27+ (toolchain 1.27.5) to build from source.
 - **Agent-friendly:** `-o json`, `--read-only`, `--dry-run`, `--no-input`, env-var configuration, data on stdout and messages on stderr, structured errors under `-o json`, and `bwt api methods -o json` lists every Bing method with its effect.
 - **Name clash:** Bitcoin Wallet Tracker also installs a `bwt` binary; `bwt doctor` warns when one shadows the other.
 
