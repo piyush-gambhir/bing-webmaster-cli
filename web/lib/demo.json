@@ -1,0 +1,34 @@
+{
+  "tasks": [
+    {
+      "label": "See if traffic is growing",
+      "command": "bwt stats summary --compare previous",
+      "output": "period    start       end         days_with_data  clicks  impressions  ctr\ncurrent   2026-11-26  2026-12-23  28              1260    31500        0.04\nprevious  2026-10-29  2026-11-25  28              1064    28000        0.038"
+    },
+    {
+      "label": "See my top searches",
+      "command": "bwt stats queries --since 2026-12-18 --sort clicks -o csv",
+      "output": "query,date,clicks,impressions,ctr,avg_click_position,avg_impression_position\ntrail running shoes,2026-12-18T00:00:00-08:00,84,1200,0.07,2,4\nwaterproof hiking boots,2026-12-18T00:00:00-08:00,57,950,0.06,3,5\nwinter running gloves,2026-12-18T00:00:00-08:00,48,640,0.075,2,3\nrunning shoe size chart,2026-12-18T00:00:00-08:00,36,450,0.08,1,2\nhow to lace hiking boots,2026-12-18T00:00:00-08:00,21,700,0.03,4,6\nmerino wool socks,2026-12-18T00:00:00-08:00,18,900,0.02,5,8"
+    },
+    {
+      "label": "Find crawl problems",
+      "command": "bwt crawl issues",
+      "output": "url                              http_code  issues  in_links\nhttps://example.com/summer-sale  404        4xx     12\nhttps://example.com/cart/export  500        5xx     3\nhttps://example.com/old-blog     301        301     27\nhttps://example.com/gift-cards   403        4xx     41"
+    },
+    {
+      "label": "Tell Bing about new pages",
+      "command": "bwt submit urls https://example.com/winter-sale https://example.com/gift-guide",
+      "output": "batch  count  status\n1      2      accepted by Bing"
+    }
+  ],
+  "formats": {
+    "command": "bwt quota",
+    "table": "kind                daily  monthly\nurl submission      98     1840\ncontent submission  10     300",
+    "json": "{\n  \"content_submission\": {\n    \"DailyQuota\": 10,\n    \"MonthlyQuota\": 300,\n    \"__type\": \"ContentSubmissionQuota:#Microsoft.Bing.Webmaster.Api\"\n  },\n  \"site\": \"https://example.com/\",\n  \"url_submission\": {\n    \"DailyQuota\": 98,\n    \"MonthlyQuota\": 1840,\n    \"__type\": \"UrlSubmissionQuota:#Microsoft.Bing.Webmaster.Api\"\n  }\n}",
+    "yaml": "content_submission:\n  DailyQuota: 10\n  MonthlyQuota: 300\n  __type: ContentSubmissionQuota:#Microsoft.Bing.Webmaster.Api\nsite: https://example.com/\nurl_submission:\n  DailyQuota: 98\n  MonthlyQuota: 1840\n  __type: UrlSubmissionQuota:#Microsoft.Bing.Webmaster.Api"
+  },
+  "refused": {
+    "command": "bwt --read-only sitemaps remove https://example.com/sitemap.xml",
+    "output": "Error: bwt sitemaps remove changes Bing state and is blocked by --read-only"
+  }
+}
