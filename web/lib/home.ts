@@ -3,8 +3,7 @@ import { site } from './site';
 /** The words on the home page. */
 export const home = {
   lede:
-    'See how people find your site on Bing, fix crawl problems, and tell search engines when pages change.',
-  platforms: 'For macOS and Linux.',
+    'Your agent can see how people find your site on Bing, spot the pages Bing can’t reach, and send it new ones.',
   installNote: 'This gets the latest release and puts it on your machine.',
   structuredDescription: site.description,
   keywords: [
@@ -16,6 +15,15 @@ export const home = {
     'Bing Webmaster Tools automation',
     'IndexNow CLI',
   ],
+  agent: {
+    service: 'Bing Webmaster Tools',
+    skillPath: 'bwt/SKILL.md',
+    skillCommand: 'npx skills add piyush-gambhir/bing-webmaster-cli@bwt',
+    loginCommand: 'bwt auth login',
+    checkCommand: 'bwt auth status --verify -o json',
+    resolveCommand: 'bwt commands resolve -- sitemaps remove https://example.com/sitemap.xml',
+    envPrefix: 'BWT',
+  },
   coversIntro: 'All 59 current Bing Webmaster API methods have a command.',
   areas: [
     {

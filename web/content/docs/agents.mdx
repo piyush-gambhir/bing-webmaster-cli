@@ -3,8 +3,28 @@ title: Agents
 description: Run bwt from coding agents with JSON output, structured errors, read-only mode, dry runs, and capability discovery.
 ---
 
-`bwt` is built mainly for coding agents. Any agent or harness that can run shell commands can use it;
+`bwt` is made for coding agents first. People can use it too. Any agent or harness that can run shell commands can use it;
 nothing else is needed.
+
+## Hand it to your agent
+
+Send your agent this message:
+
+```text
+Set up Bing Webmaster CLI for me.
+Read https://projects.piyushgambhir.com/bing-webmaster-cli/llms.txt and follow the steps there.
+Check with me before you change anything in Bing Webmaster Tools.
+```
+
+[`llms.txt`](https://projects.piyushgambhir.com/bing-webmaster-cli/llms.txt) tells it how to install the tool, what to
+ask you to do, and which rules to follow. Signing in stays with you: run `bwt auth login` yourself, so
+no password or key passes through the conversation.
+
+To teach an agent the commands without the rest, add the skill:
+
+```bash
+npx skills add piyush-gambhir/bing-webmaster-cli@bwt
+```
 
 ## Ground rules
 
