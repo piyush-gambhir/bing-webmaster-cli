@@ -149,6 +149,11 @@ func (a *app) clientFor(cr *creds) *client.Client {
 }
 
 func (a *app) siteURL(ctx context.Context, c *client.Client) (string, error) {
+	site, _, err := a.siteURLWithSites(ctx, c)
+	return site, err
+}
+
+func (a *app) siteURLWithSites(ctx context.Context, c *client.Client) (string, []map[string]any, error) {
 	s := strings.TrimSpace(a.site)
 	if s == "" {
 		s = strings.TrimSpace(os.Getenv("BWT_SITE"))
@@ -161,22 +166,28 @@ func (a *app) siteURL(ctx context.Context, c *client.Client) (string, error) {
 		}
 	}
 	if s == "" {
-		return "", errors.New("no site selected; pass --site, set BWT_SITE, or run bwt sites use SITE")
+		return "", nil, errors.New("no site selected; pass --site, set BWT_SITE, or run bwt sites use SITE")
 	}
 	if strings.Contains(s, "://") {
-		return s, nil
+		return s, nil, nil
 	}
-	return a.matchSite(ctx, c, s)
+	return a.matchSiteWithSites(ctx, c, s)
 }
 
 func (a *app) matchSite(ctx context.Context, c *client.Client, host string) (string, error) {
+	site, _, err := a.matchSiteWithSites(ctx, c, host)
+	return site, err
+}
+
+func (a *app) matchSiteWithSites(ctx context.Context, c *client.Client, host string) (string, []map[string]any, error) {
 	data, err := c.Call(ctx, "GetUserSites", map[string]any{})
 	if err != nil {
-		return "", err
+		return "", nil, err
 	}
+	sites := asList(data)
 	host = strings.ToLower(strings.TrimSuffix(host, "/"))
 	var matches []string
-	for _, item := range asList(data) {
+	for _, item := range sites {
 		siteURL, _ := item["Url"].(string)
 		u, err := url.Parse(siteURL)
 		if err != nil {
@@ -189,11 +200,11 @@ func (a *app) matchSite(ctx context.Context, c *client.Client, host string) (str
 	}
 	switch len(matches) {
 	case 0:
-		return "", fmt.Errorf("no site in your account matches %q; see bwt sites list", host)
+		return "", nil, fmt.Errorf("no site in your account matches %q; see bwt sites list", host)
 	case 1:
-		return matches[0], nil
+		return matches[0], sites, nil
 	default:
-		return "", fmt.Errorf("%q matches several sites (%s); pass the exact URL", host, strings.Join(matches, ", "))
+		return "", nil, fmt.Errorf("%q matches several sites (%s); pass the exact URL", host, strings.Join(matches, ", "))
 	}
 }
 

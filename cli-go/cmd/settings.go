@@ -66,7 +66,7 @@ func (a *app) userAddCmd() *cobra.Command {
 		if err != nil {
 			return err
 		}
-		site, err := a.siteURL(cmd.Context(), cl)
+		site, sites, err := a.siteURLWithSites(cmd.Context(), cl)
 		if err != nil {
 			return err
 		}
@@ -74,11 +74,14 @@ func (a *app) userAddCmd() *cobra.Command {
 			delegatedURL = site
 		}
 		if authCode == "" {
-			sites, err := cl.Call(cmd.Context(), "GetUserSites", map[string]any{})
-			if err != nil {
-				return err
+			if sites == nil {
+				raw, err := cl.Call(cmd.Context(), "GetUserSites", map[string]any{})
+				if err != nil {
+					return err
+				}
+				sites = asList(raw)
 			}
-			for _, s := range asList(sites) {
+			for _, s := range sites {
 				if s["Url"] == delegatedURL {
 					authCode, _ = s["AuthenticationCode"].(string)
 				}
