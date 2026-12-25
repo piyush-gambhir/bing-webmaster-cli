@@ -15,6 +15,8 @@ import (
 	"net/url"
 	"regexp"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -211,13 +213,32 @@ type Entry struct {
 }
 
 const (
-	maxSitemapBytes = 50 << 20
-	maxChildren     = 1000
-	maxEntries      = 500000
+	maxSitemapBytes    = 50 << 20
+	maxChildren        = 1000
+	sitemapConcurrency = 8
+)
+
+var (
+	maxEntries        = 500000
+	errTooManyEntries = errors.New("sitemaps list more than 500000 URLs")
 )
 
 func ReadSitemap(ctx context.Context, h *http.Client, sitemapURL string) ([]Entry, error) {
-	root, children, err := readOne(ctx, h, sitemapURL)
+	if h == nil {
+		h = &http.Client{}
+	}
+	client := h
+	if h.Transport == nil {
+		if base, ok := http.DefaultTransport.(*http.Transport); ok {
+			tr := base.Clone()
+			tr.MaxIdleConnsPerHost = max(tr.MaxIdleConnsPerHost, sitemapConcurrency)
+			defer tr.CloseIdleConnections()
+			c := *h
+			c.Transport = tr
+			client = &c
+		}
+	}
+	root, children, err := readOne(ctx, client, sitemapURL)
 	if err != nil {
 		return nil, err
 	}
@@ -227,19 +248,92 @@ func ReadSitemap(ctx context.Context, h *http.Client, sitemapURL string) ([]Entr
 	if len(children) > maxChildren {
 		return nil, fmt.Errorf("sitemap index lists %d sitemaps; the limit is %d", len(children), maxChildren)
 	}
-	var all []Entry
-	for _, child := range children {
-		entries, nested, err := readOne(ctx, h, child.Loc)
+	if len(children) == 1 {
+		entries, nested, err := readOne(ctx, client, children[0].Loc)
 		if err != nil {
 			return nil, err
 		}
 		if len(nested) > 0 {
-			return nil, fmt.Errorf("%s is a nested sitemap index; only one level is supported", child.Loc)
+			return nil, fmt.Errorf("%s is a nested sitemap index; only one level is supported", children[0].Loc)
 		}
-		all = append(all, entries...)
-		if len(all) > maxEntries {
+		if len(entries) > maxEntries {
 			return nil, fmt.Errorf("sitemaps list more than %d URLs", maxEntries)
 		}
+		return entries, nil
+	}
+
+	walkCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+
+	results := make([][]Entry, len(children))
+	errs := make([]error, len(children))
+	var total atomic.Int64
+	var failed atomic.Bool
+
+	jobs := make(chan int, len(children))
+	for i := range children {
+		jobs <- i
+	}
+	close(jobs)
+
+	workers := min(sitemapConcurrency, len(children))
+	var wg sync.WaitGroup
+	wg.Add(workers)
+	for range workers {
+		go func() {
+			defer wg.Done()
+			for i := range jobs {
+				if failed.Load() {
+					return
+				}
+				entries, nested, err := readOne(walkCtx, client, children[i].Loc)
+				if err != nil {
+					errs[i] = err
+					failed.Store(true)
+					cancel()
+					return
+				}
+				if len(nested) > 0 {
+					errs[i] = fmt.Errorf("%s is a nested sitemap index; only one level is supported", children[i].Loc)
+					failed.Store(true)
+					cancel()
+					return
+				}
+				if total.Add(int64(len(entries))) > int64(maxEntries) {
+					errs[i] = errTooManyEntries
+					failed.Store(true)
+					cancel()
+					return
+				}
+				results[i] = entries
+			}
+		}()
+	}
+	wg.Wait()
+
+	var firstErr error
+	for _, err := range errs {
+		if err == nil {
+			continue
+		}
+		if firstErr == nil || (errors.Is(firstErr, context.Canceled) && !errors.Is(err, context.Canceled)) {
+			firstErr = err
+		}
+	}
+	if firstErr != nil {
+		if errors.Is(firstErr, errTooManyEntries) {
+			return nil, fmt.Errorf("sitemaps list more than %d URLs", maxEntries)
+		}
+		return nil, firstErr
+	}
+
+	totalLen := 0
+	for _, entries := range results {
+		totalLen += len(entries)
+	}
+	all := make([]Entry, 0, totalLen)
+	for _, entries := range results {
+		all = append(all, entries...)
 	}
 	return all, nil
 }
@@ -271,8 +365,12 @@ func readOne(ctx context.Context, h *http.Client, sitemapURL string) (urls, site
 			return nil, nil, fmt.Errorf("sitemap %s: %w", sitemapURL, err)
 		}
 		b, err = io.ReadAll(io.LimitReader(z, maxSitemapBytes+1))
+		cerr := z.Close()
 		if err != nil {
 			return nil, nil, fmt.Errorf("sitemap %s: %w", sitemapURL, err)
+		}
+		if len(b) <= maxSitemapBytes && cerr != nil {
+			return nil, nil, fmt.Errorf("sitemap %s: %w", sitemapURL, cerr)
 		}
 	}
 	if len(b) > maxSitemapBytes {
