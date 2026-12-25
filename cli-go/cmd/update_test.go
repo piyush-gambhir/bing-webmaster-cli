@@ -315,3 +315,31 @@ func TestUpdateRefusals(t *testing.T) {
 		})
 	}
 }
+
+func TestUpdateNoticeSkipsUnwritableConfigDir(t *testing.T) {
+	if runtime.GOOS == "windows" || os.Geteuid() == 0 {
+		t.Skip("needs POSIX permissions and a non-root user")
+	}
+	dir := updateEnv(t, "0.1.3")
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(dir, 0o555); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chmod(dir, 0o700) })
+
+	exe := filepath.Join(t.TempDir(), "bwt")
+	f := slow(gh(t, "v0.1.4", nil), update.NoticeWait+500*time.Millisecond)
+	res, took := timedRun(t, f, exe, "api", "methods", "-o", "json")
+	t.Logf("unwritable config dir: took=%v requests=%d err=%v", took, f.count(), res.err)
+	if res.err != nil {
+		t.Fatalf("command failed: %v", res.err)
+	}
+	if f.count() != 0 {
+		t.Fatalf("expected 0 GitHub requests when cache cannot be written, got %d", f.count())
+	}
+	if took > 300*time.Millisecond {
+		t.Fatalf("expected fast exit when cache cannot be written, took %v", took)
+	}
+}

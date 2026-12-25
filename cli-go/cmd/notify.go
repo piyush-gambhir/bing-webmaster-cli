@@ -18,7 +18,7 @@ func (a *app) releases() update.Source { return update.GitHub(a.transport) }
 
 func (a *app) notifierEnabled(cmd *cobra.Command) bool {
 	switch name := cmd.Name(); {
-	case name == "update", name == "version", name == "completion", name == "help", strings.HasPrefix(name, "__complete"):
+	case name == "update", name == "version", name == "completion", name == "help", name == "commands", strings.HasPrefix(name, "__complete"):
 		return false
 	}
 	if a.quiet || !update.IsRelease(build.Version) {
@@ -46,13 +46,16 @@ func (a *app) startUpdateCheck(cmd *cobra.Command) {
 	}
 	now := time.Now()
 	c := update.ReadCache(dir)
-	a.updateCheck = make(chan update.Cache, 1)
 	if !c.Due(now) {
+		a.updateCheck = make(chan update.Cache, 1)
 		a.updateCheck <- c
 		return
 	}
 	c.AttemptedAt = now
-	_ = update.WriteCache(dir, c)
+	if update.WriteCache(dir, c) != nil {
+		return
+	}
+	a.updateCheck = make(chan update.Cache, 1)
 	src := a.releases()
 	a.checkStarted = true
 	a.checks.Go(func() {
