@@ -40,7 +40,7 @@
     "serve": "^14.2.8",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
-    "wrangler": "4.176.2"
+    "wrangler": "4.177.0"
   },
   "packageManager": "pnpm@12.25.1",
   "engines": {
