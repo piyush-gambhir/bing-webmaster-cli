@@ -23,6 +23,8 @@ export const home = {
     checkCommand: 'bwt auth status --verify -o json',
     resolveCommand: 'bwt commands resolve -- sitemaps remove https://example.com/sitemap.xml',
     envPrefix: 'BWT',
+    reads: ['crawl issues', 'stats summary'],
+    writes: ['submit urls', 'sites remove'],
   },
   coversIntro: 'All 59 current Bing Webmaster API methods have a command.',
   areas: [
