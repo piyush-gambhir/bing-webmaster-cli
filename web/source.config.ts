@@ -1,20 +1,20 @@
-import { defineConfig, defineDocs } from 'fumadocs-mdx/config';
-import { metaSchema, pageSchema } from 'fumadocs-core/source/schema';
+import { createShikiHighlighter } from 'fumadocs-core/highlight/shiki';
+import { rehypeCodeFromHighlighter } from 'fumadocs-core/mdx-plugins/rehype-code.core';
+import { defineConfig } from 'fumadocs-mdx/config';
+import { createHighlighter } from 'shiki';
 
-export const docs = defineDocs({
-  dir: 'content/docs',
-  docs: {
-    schema: pageSchema,
-    postprocess: {
-      includeProcessedMarkdown: true,
-    },
-  },
-  meta: {
-    schema: metaSchema,
-  },
+// Fumadocs 17's default highlighter leaves shell arguments and flags uncolored, so keep Shiki.
+const highlighter = createShikiHighlighter(() => createHighlighter({ themes: [], langs: [] }), {
+  themes: { light: 'github-light', dark: 'github-dark' },
+  defaultColor: false,
 });
 
 export default defineConfig({
   mdxOptions: {
+    rehypeCodeOptions: false,
+    rehypePlugins: (v) => [
+      () => rehypeCodeFromHighlighter(({ transformers }) => highlighter.override({ transformers })),
+      ...v,
+    ],
   },
 });
