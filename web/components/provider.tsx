@@ -7,7 +7,7 @@ export function Provider({ children }: { children: ReactNode }) {
   return (
     <RootProvider
       search={{ SearchDialog }}
-      theme={{ forcedTheme: 'dark' }}
+      theme={{ forcedTheme: 'dark', hotKey: false }}
     >
       {children}
     </RootProvider>
