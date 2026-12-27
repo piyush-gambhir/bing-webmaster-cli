@@ -123,23 +123,19 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="wrap py-20 sm:py-28">
+        <section className="wrap py-20 sm:py-28" id="examples">
           <AgentStage />
           <div className="mt-5 flex flex-wrap justify-between gap-x-8 gap-y-1 text-sm leading-relaxed text-soft">
+            <p>Real commands with sample data. Nothing runs on your account.</p>
             <p>
-              Works with Claude Code, Codex, Cursor and any agent that can run commands. Real
-              commands and output, with sample data. The answers are examples.
-            </p>
-            <p>
-              Reading this as an agent? Start with{' '}
+              For agents ·{' '}
               <a href={`${siteUrl}/llms.txt`} className="text-link font-mono">
                 llms.txt
               </a>{' '}
-              or the{' '}
+              ·{' '}
               <a href={skill} className="text-link">
-                skill
+                Agent skill
               </a>
-              .
             </p>
           </div>
         </section>
