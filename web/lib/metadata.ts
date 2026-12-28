@@ -15,9 +15,6 @@ export const homeSocialImage = {
   alt: `${site.name}: ${site.tagline}`,
 };
 
-export const siteMetadataDescription =
-  'Independent, unofficial Bing Webmaster Tools CLI for coding agents and people: search performance, crawl health, URL and sitemap submission, IndexNow, and keyword research, with JSON output and safe automation.';
-
 export interface PageMetadataOptions {
   title: string;
   description: string;

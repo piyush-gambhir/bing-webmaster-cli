@@ -1,8 +1,4 @@
 {
-  "refused": {
-    "command": "bwt --read-only sitemaps remove https://example.com/sitemap.xml",
-    "output": "Error: bwt sitemaps remove changes Bing state and is blocked by --read-only"
-  },
   "sessions": [
     {
       "ask": "Which pages can’t Bing reach?",
