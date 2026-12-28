@@ -84,7 +84,7 @@ function Growth() {
             </p>
             <div className="mt-4 grid min-h-36 flex-1 grid-cols-2 items-end gap-1.5 text-xs font-semibold sm:text-sm">
               <span
-                className="rounded-md bg-lift p-2 tabular-nums"
+                className="rounded-md bg-lift px-1 py-2 tabular-nums sm:p-2"
                 style={{ height: `${(before / now) * 100}%` }}
               >
                 {before.toLocaleString('en-US')}
