@@ -13,7 +13,7 @@ export const metadata: Metadata = createPageMetadata({
 export default function PrivacyPage() {
   return (
     <LegalPage title="Privacy Policy" effective="December 9, 2026">
-      <p className="legal-page__lede">
+      <p>
         Bing Webmaster CLI (the <code>bwt</code> command-line tool) is an open-source
         program that runs entirely on your own computer. It does <strong>not</strong>{' '}
         collect, transmit, or store your personal data on any server operated by the

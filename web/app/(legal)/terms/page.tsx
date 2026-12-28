@@ -12,8 +12,8 @@ export const metadata: Metadata = createPageMetadata({
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of Service">
-      <p className="legal-page__lede">
+    <LegalPage title="Terms of Service" effective="October 5, 2026">
+      <p>
         By installing or using Bing Webmaster CLI (the <code>bwt</code> command-line
         tool), you agree to these terms.
       </p>
